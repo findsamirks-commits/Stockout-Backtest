@@ -1,0 +1,12 @@
+# Stockout-Backtest Configuration
+seed: 7
+sample_series: 5000         # Use 0 for all 50,000 series
+fit_days: 62                # First 62 days for fitting, last 28 for scoring
+unit_scale: 10.0            # Treat 0.1 scaled sales as 1 integer unit
+open_hour_start: 6          # 06:00 - 22:00 operating window (16 hours)
+open_hour_end: 22
+sellout_fractions:
+  - 0.60
+  - 0.90
+bootstrap_iters: 400
+default_r: 3.0

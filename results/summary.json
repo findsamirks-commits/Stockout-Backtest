@@ -1,0 +1,176 @@
+{
+  "n_series": 5000,
+  "n_stores": 866,
+  "fit_days": 62,
+  "eval_days": 28,
+  "whole_unit_share": 0.9985318055555555,
+  "counter_match_share": 1.0,
+  "unit_scale": 10.0,
+  "scenarios": [
+    {
+      "scenario": "Donor",
+      "n_days_scored": 80605,
+      "total_hidden_units": 347652.51,
+      "mean_hidden_units": 4.313039017430681,
+      "table": [
+        {
+          "method": "Sales are demand",
+          "wape": 1.0,
+          "bias": -1.0,
+          "rmse": 9.1439,
+          "series_wape": 1.0
+        },
+        {
+          "method": "Average in-stock day",
+          "wape": 0.7595,
+          "bias": 0.0413,
+          "rmse": 5.6972,
+          "series_wape": 0.5076
+        },
+        {
+          "method": "Sales / share of day open",
+          "wape": 0.7125,
+          "bias": 0.1699,
+          "rmse": 5.5815,
+          "series_wape": 0.3037
+        },
+        {
+          "method": "Fitted rate for closed hours",
+          "wape": 0.5005,
+          "bias": 0.0537,
+          "rmse": 3.7783,
+          "series_wape": 0.2814
+        },
+        {
+          "method": "Daily censored NB",
+          "wape": 0.9617,
+          "bias": 0.6713,
+          "rmse": 6.3347,
+          "series_wape": 0.7356
+        },
+        {
+          "method": "Hourly gamma-Poisson",
+          "wape": 0.5019,
+          "bias": 0.0214,
+          "rmse": 3.9565,
+          "series_wape": 0.2335
+        }
+      ],
+      "best_alternative": "Fitted rate for closed hours",
+      "rmse_diff": 0.17813571971916753,
+      "ci_low": 0.07568489975429127,
+      "ci_high": 0.2959230543119844,
+      "verdict": "worse"
+    },
+    {
+      "scenario": "Sellout (60%)",
+      "n_days_scored": 63090,
+      "total_hidden_units": 338297.5,
+      "mean_hidden_units": 5.3621413853225555,
+      "table": [
+        {
+          "method": "Sales are demand",
+          "wape": 1.0,
+          "bias": -1.0,
+          "rmse": 10.2123,
+          "series_wape": 1.0
+        },
+        {
+          "method": "Average in-stock day",
+          "wape": 0.7249,
+          "bias": -0.4281,
+          "rmse": 7.0902,
+          "series_wape": 0.5462
+        },
+        {
+          "method": "Sales / share of day open",
+          "wape": 0.9683,
+          "bias": 0.7484,
+          "rmse": 10.9829,
+          "series_wape": 0.779
+        },
+        {
+          "method": "Fitted rate for closed hours",
+          "wape": 0.4633,
+          "bias": -0.1139,
+          "rmse": 4.3168,
+          "series_wape": 0.2753
+        },
+        {
+          "method": "Daily censored NB",
+          "wape": 0.6828,
+          "bias": 0.1485,
+          "rmse": 5.7416,
+          "series_wape": 0.429
+        },
+        {
+          "method": "Hourly gamma-Poisson",
+          "wape": 0.5048,
+          "bias": 0.0495,
+          "rmse": 4.9577,
+          "series_wape": 0.2786
+        }
+      ],
+      "best_alternative": "Fitted rate for closed hours",
+      "rmse_diff": 0.6409137590837188,
+      "ci_low": 0.42134819334099904,
+      "ci_high": 0.8881342798335907,
+      "verdict": "worse"
+    },
+    {
+      "scenario": "Sellout (90%)",
+      "n_days_scored": 41189,
+      "total_hidden_units": 170182.53999999998,
+      "mean_hidden_units": 4.131747311175313,
+      "table": [
+        {
+          "method": "Sales are demand",
+          "wape": 1.0,
+          "bias": -1.0,
+          "rmse": 7.6676,
+          "series_wape": 1.0
+        },
+        {
+          "method": "Average in-stock day",
+          "wape": 0.8991,
+          "bias": -0.8068,
+          "rmse": 6.7452,
+          "series_wape": 0.8273
+        },
+        {
+          "method": "Sales / share of day open",
+          "wape": 1.1774,
+          "bias": 0.9989,
+          "rmse": 10.6393,
+          "series_wape": 1.0199
+        },
+        {
+          "method": "Fitted rate for closed hours",
+          "wape": 0.5226,
+          "bias": -0.2045,
+          "rmse": 3.8532,
+          "series_wape": 0.3385
+        },
+        {
+          "method": "Daily censored NB",
+          "wape": 0.8036,
+          "bias": 0.1545,
+          "rmse": 5.5688,
+          "series_wape": 0.4902
+        },
+        {
+          "method": "Hourly gamma-Poisson",
+          "wape": 0.5747,
+          "bias": 0.0763,
+          "rmse": 4.5729,
+          "series_wape": 0.333
+        }
+      ],
+      "best_alternative": "Fitted rate for closed hours",
+      "rmse_diff": 0.7196743440289253,
+      "ci_low": 0.45115537532514843,
+      "ci_high": 0.9998414687526165,
+      "verdict": "worse"
+    }
+  ]
+}
