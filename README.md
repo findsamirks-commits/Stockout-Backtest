@@ -1,5 +1,7 @@
 # Stockout-Backtest
 
+[![Streamlit App](https://img.shields.io/badge/Streamlit-Live_Demo-FF4B4B?style=flat&logo=streamlit&logoColor=white)](https://stockout-backtest.streamlit.app)
+
 Hide real sales on days that never ran out, then measure who recovers them.
 
 True demand on a stockout day is never recorded, so most demand-recovery claims rest on simulated data. This project uses real hourly sales from [FreshRetailNet-50K](https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K). It takes days that stayed in stock from 06:00 to 22:00, hides part of each day, and scores every method against the units it hid.
