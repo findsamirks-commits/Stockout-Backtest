@@ -37,8 +37,8 @@ def apply_donor_mask(
     store_ids: np.ndarray,         # (S,)
     seed: int = 7,
 ) -> MaskedScenario:
-    """Copy closed-hour patterns from real stockout days onto fully in-stock evaluation days."""
-    fully_in = (~np.any(stockout_eval, axis=2)) & (sales_eval.sum(axis=2) > 0)
+    """Copy closed-hour patterns from real stockout days onto all fully in-stock evaluation days."""
+    fully_in = ~np.any(stockout_eval, axis=2)
     s_idx, t_idx = np.where(fully_in)
     n = len(s_idx)
     if n == 0 or len(donor_pool_flags) == 0:
@@ -89,16 +89,15 @@ def apply_sellout_mask(
     stock_fraction: float = 0.60,
     seed: int = 7,
 ) -> MaskedScenario:
-    """Cap fully in-stock evaluation days when cumulative hourly sales exhaust planned stock."""
-    fully_in = (~np.any(stockout_eval, axis=2)) & (sales_eval.sum(axis=2) > 0)
+    """Truncate fully in-stock evaluation days when cumulative sales hit a fixed fraction of expected demand."""
+    fully_in = ~np.any(stockout_eval, axis=2)
     s_idx, t_idx = np.where(fully_in)
     if len(s_idx) == 0:
         raise ValueError("No eligible fully in-stock evaluation days for sellout mask.")
 
     day_hours_sales = sales_eval[s_idx, t_idx]            # (N, H)
     tot_demand = day_hours_sales.sum(axis=1)
-    rng = np.random.default_rng(int(seed) + int(round(stock_fraction * 100)))
-    # Pre-day integer stock cap around stock_fraction * expected_rate
+    # Fixed pre-day integer stock cap at stock_fraction * expected_rate
     planned_stock = np.maximum(1.0, np.round(float(stock_fraction) * expected_eval[s_idx, t_idx]))
     # Keep days that actually stocked out (so hidden units are tested on stockouts)
     hit_mask = tot_demand >= planned_stock

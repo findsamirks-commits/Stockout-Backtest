@@ -9,20 +9,20 @@ True demand on a stockout day is never recorded, so most demand-recovery claims 
 ## Benchmark
 
 **Sample:** 5,000 store-product series across 866 stores (62 fit days / 28 eval days).  
-**Whole-units check (`0.1 = 1 unit`):** **99.85%** of 06:00–22:00 hourly entries (hourly stockout flags match `stock_hour6_22_cnt` on **100.00%** of days).
+**Whole-units check (`0.1 = 1 unit`):** **99.53%** of non-zero 06:00–22:00 hourly entries (**99.85%** across all hours incl. zeros; hourly stockout flags match `stock_hour6_22_cnt` on **100.00%** of days).
 
-### Donor Mask (80,605 in-stock eval days · 347,653 hidden units)
+### Donor Mask (82,167 in-stock eval days · 351,146 hidden units)
 
 | Method | WAPE | Bias | RMSE | Series WAPE |
 | --- | ---: | ---: | ---: | ---: |
-| Sales are demand | 1.000 | -1.000 | 9.144 | 1.000 |
-| Average in-stock day | 0.759 | +0.041 | 5.697 | 0.508 |
-| Sales / share of day open | 0.713 | +0.170 | 5.582 | 0.304 |
-| Fitted rate for closed hours | 0.500 | +0.054 | 3.778 | 0.281 |
-| Daily censored NB | 0.962 | +0.671 | 6.335 | 0.736 |
-| Hourly gamma-Poisson | 0.502 | +0.021 | 3.957 | 0.234 |
+| Sales are demand | 1.000 | -1.000 | 9.382 | 1.000 |
+| Average in-stock day | 0.782 | +0.064 | 5.822 | 0.520 |
+| Sales / share of day open | 0.712 | +0.168 | 5.579 | 0.306 |
+| Fitted rate for closed hours | 0.512 | +0.063 | 3.860 | 0.288 |
+| Daily censored NB | 0.981 | +0.688 | 6.362 | 0.749 |
+| Hourly gamma-Poisson | 0.511 | +0.025 | 4.023 | 0.238 |
 
-Store-bootstrap 95% CI on `RMSE(Hourly gamma-Poisson) − RMSE(Fitted rate for closed hours)`: **`+0.178`** (`[+0.076, +0.296]`) → Hourly gamma-Poisson is **worse**.
+Store-bootstrap 95% CI on `RMSE(Hourly gamma-Poisson) − RMSE(Fitted rate for closed hours)`: **`+0.163`** (`[+0.075, +0.257]`) → Hourly gamma-Poisson is **worse**.
 
 ### Sellout (60%) Mask (63,090 in-stock eval days · 338,298 hidden units)
 
@@ -54,9 +54,9 @@ Store-bootstrap 95% CI on `RMSE(Hourly gamma-Poisson) − RMSE(Fitted rate for c
 
 1. Sample 5,000 store-product series (seed 7) from the 90-day training file.
 2. Fit on the first 62 days. Stockout days stay in the fit, weighted by the share of the day they were open.
-3. On the last 28 days, take the fully in-stock days and hide sales in two ways:
+3. On the last 28 days, take all fully in-stock days (zero-sale days included) and hide sales in two ways:
    - **Donor:** copy the closed hours of a real stockout day.
-   - **Sellout:** draw a stock level before the day starts and stop sales when it is used up. Run at 60% and 90% of expected demand.
+   - **Sellout:** set a fixed pre-day stock level at 60% or 90% of expected demand and stop sales once cumulative hourly sales hit it.
 4. Score the estimated hidden units: WAPE, bias, RMSE, and WAPE after summing by series.
 5. Bootstrap stores for a 95% interval on the RMSE difference against the best alternative.
 
@@ -85,9 +85,10 @@ python -m pytest tests -q
 
 ## Limits
 
-- Published sales are scaled. The code treats 0.1 as one unit and reports the share of hourly sales that are whole units at that scale. A low share means the count model is an approximation.
+- Published sales are normalized (`0.1` is predominantly one unit across **99.53%** of non-zero `06:00–22:00` hourly entries, while daily `sale_amount` carries a small continuous fractional residual handled by Hurdle Gamma in `Demand-Uncensor`). A low non-zero whole-unit share would mean the count model is an approximation.
 - Days that stayed in stock can have lower demand than days that sold out. The backtest measures recovery on the first kind.
-- Sellout stock levels are planned from the fitted demand model, which can favor the methods that use it. The donor scenario has no such link.
+- Sellout stock levels are fixed at `60%` and `90%` of the fitted demand model's expected rate, which couples those masks to it. The donor scenario has no such link.
+- `DemandHistoryBridge` defaults to `method="fitted_rate"` (which won day-level RMSE across Donor and both Sellout masks), with `method="gamma_poisson"` selectable when prioritizing lower overall bias and series-level WAPE.
 - Hour-of-day shape is shared within a category, so a promotion that shifts demand to the morning is missed.
 
 ## Layout

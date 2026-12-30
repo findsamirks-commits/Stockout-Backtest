@@ -28,7 +28,8 @@ worked = json.loads(worked_path.read_text(encoding="utf-8")) if worked_path.exis
 c1, c2, c3, c4 = st.columns(4)
 c1.metric("Series Sampled", f"{summary['n_series']:,}")
 c2.metric("Fit / Eval Days", f"{summary['fit_days']} / {summary['eval_days']}")
-c3.metric("Whole Units (0.1 = 1)", f"{summary['whole_unit_share']:.2%}")
+nz_share = summary.get("whole_unit_nonzero_share", summary["whole_unit_share"])
+c3.metric("Whole Units (Non-Zero Hrs)", f"{nz_share:.2%}", help=f"All hours incl. zeros: {summary['whole_unit_share']:.2%}")
 donor = summary["scenarios"][0]
 c4.metric("Donor Verdict (Gamma-Poisson)", donor["verdict"].upper(), delta=f"ΔRMSE {donor['rmse_diff']:+.3f}")
 

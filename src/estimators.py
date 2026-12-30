@@ -92,15 +92,30 @@ def predictive_quantile(
     r: float,
     share_open_prof: float,
     service: float = 0.95,
+    method: str = "fitted_rate",
 ) -> float:
-    """Upper-quantile forecast of total day demand given observed open-hour sales (Gamma-Poisson posterior)."""
+    """Upper-quantile forecast of total day demand given observed open-hour sales.
+
+    Defaults to `fitted_rate` (unadjusted closed-hour NB quantile using `r` and `mu_day * closed_w`),
+    matching the Donor RMSE benchmark winner; `gamma_poisson` applies the conjugate open-hour update
+    when prioritizing lower overall bias / series WAPE over day-level RMSE.
+    """
     open_w = float(np.clip(share_open_prof, 0.0, 1.0))
     closed_w = max(1.0 - open_w, 0.0)
     if closed_w <= 1e-6:
         return float(obs_open)
 
-    post_shape = float(max(r, 0.1)) + float(max(obs_open, 0.0))
-    post_mu_closed = float(max(mu_day, EPS)) * closed_w * (post_shape / max(float(max(r, 0.1)) + float(max(mu_day, EPS)) * open_w, EPS))
-    p = float(np.clip(post_shape / (post_shape + post_mu_closed), EPS, 1.0 - EPS))
-    closed_q = float(nbinom.ppf(float(np.clip(service, EPS, 1.0 - 1e-6)), post_shape, p))
+    shape_prior = float(max(r, 0.1))
+    mu_closed = float(max(mu_day, EPS)) * closed_w
+    if method == "gamma_poisson":
+        post_shape = shape_prior + float(max(obs_open, 0.0))
+        post_mu_closed = mu_closed * (post_shape / max(shape_prior + float(max(mu_day, EPS)) * open_w, EPS))
+        shape_eff, mu_eff = post_shape, post_mu_closed
+    elif method == "fitted_rate":
+        shape_eff, mu_eff = shape_prior, mu_closed
+    else:
+        raise ValueError(f"Unknown method: {method!r}")
+
+    p = float(np.clip(shape_eff / (shape_eff + mu_eff), EPS, 1.0 - EPS))
+    closed_q = float(nbinom.ppf(float(np.clip(service, EPS, 1.0 - 1e-6)), shape_eff, p))
     return float(obs_open + closed_q)

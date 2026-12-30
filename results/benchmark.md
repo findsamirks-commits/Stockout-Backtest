@@ -1,18 +1,18 @@
 **Sample:** 5,000 store-product series across 866 stores (62 fit days / 28 eval days).  
-**Whole-units check (`0.1 = 1 unit`):** **99.85%** of 06:00–22:00 hourly entries (hourly stockout flags match `stock_hour6_22_cnt` on **100.00%** of days).
+**Whole-units check (`0.1 = 1 unit`):** **99.53%** of non-zero 06:00–22:00 hourly entries (**99.85%** across all hours incl. zeros; hourly stockout flags match `stock_hour6_22_cnt` on **100.00%** of days).
 
-### Donor Mask (80,605 in-stock eval days · 347,653 hidden units)
+### Donor Mask (82,167 in-stock eval days · 351,146 hidden units)
 
 | Method | WAPE | Bias | RMSE | Series WAPE |
 | --- | ---: | ---: | ---: | ---: |
-| Sales are demand | 1.000 | -1.000 | 9.144 | 1.000 |
-| Average in-stock day | 0.759 | +0.041 | 5.697 | 0.508 |
-| Sales / share of day open | 0.713 | +0.170 | 5.582 | 0.304 |
-| Fitted rate for closed hours | 0.500 | +0.054 | 3.778 | 0.281 |
-| Daily censored NB | 0.962 | +0.671 | 6.335 | 0.736 |
-| Hourly gamma-Poisson | 0.502 | +0.021 | 3.957 | 0.234 |
+| Sales are demand | 1.000 | -1.000 | 9.382 | 1.000 |
+| Average in-stock day | 0.782 | +0.064 | 5.822 | 0.520 |
+| Sales / share of day open | 0.712 | +0.168 | 5.579 | 0.306 |
+| Fitted rate for closed hours | 0.512 | +0.063 | 3.860 | 0.288 |
+| Daily censored NB | 0.981 | +0.688 | 6.362 | 0.749 |
+| Hourly gamma-Poisson | 0.511 | +0.025 | 4.023 | 0.238 |
 
-Store-bootstrap 95% CI on `RMSE(Hourly gamma-Poisson) − RMSE(Fitted rate for closed hours)`: **`+0.178`** (`[+0.076, +0.296]`) → Hourly gamma-Poisson is **worse**.
+Store-bootstrap 95% CI on `RMSE(Hourly gamma-Poisson) − RMSE(Fitted rate for closed hours)`: **`+0.163`** (`[+0.075, +0.257]`) → Hourly gamma-Poisson is **worse**.
 
 ### Sellout (60%) Mask (63,090 in-stock eval days · 338,298 hidden units)
 

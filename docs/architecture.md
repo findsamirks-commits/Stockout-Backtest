@@ -3,9 +3,9 @@
 ## 1. Zero-Leakage Protocol on FreshRetailNet-50K
 
 * **Fit window (`days 0..61`):** Fits baseline series rate $\lambda_i$, covariate log-lifts ($\beta_{\text{discount}}, \beta_{\text{holiday}}$), category-shared daytime hour profiles (`06:00–22:00`), and per-series overdispersion $r_i$ strictly from days before day 62. Stockout fit days are retained and weighted by their open profile share $\omega_{i,t} = \sum_{h \in \text{open}} p_{c(i),h}$.
-* **Evaluation window (`days 62..89`):** Extracts only **fully in-stock days** (`hours_stock_status[:, 6:22].sum() == 0`) where real consumer demand was completely observed, then masks hours using:
+* **Evaluation window (`days 62..89`):** Extracts all **fully in-stock days** (`hours_stock_status[:, 6:22].sum() == 0`, including zero-sale days) where real consumer demand was completely observed, then masks hours using:
   1. **Donor Mask (Primary):** Copies the closed-hour pattern of a random real stockout day from the historical fit window. Zero coupling to the demand model.
-  2. **Sellout Masks (`60%`, `90%`):** Simulates pre-day shelf stock equal to $60\%$ or $90\%$ of expected demand, truncating hourly sales once exhausted.
+  2. **Sellout Masks (`60%`, `90%`):** Sets a fixed pre-day shelf stock at $60\%$ or $90\%$ of expected demand, truncating hourly sales once exhausted.
 
 ## 2. Six Hidden-Demand Estimators
 
@@ -19,4 +19,4 @@
 
 ## 3. Retail Mesh Integration (`DemandHistoryBridge`)
 
-`DemandHistoryBridge.uncensor_panel()` emits `observed_units`, `recovered_units`, and Gamma-Poisson `predictive_quantile` histories consumable by `Deep-RL-Replenish` and `Agentic-Inventory-Optimizer`.
+`DemandHistoryBridge.uncensor_panel()` defaults to `method="fitted_rate"` (the RMSE winner on `FreshRetailNet-50K`), with `method="gamma_poisson"` selectable when prioritizing lower overall bias / series WAPE, emitting `observed_units`, `recovered_units`, and `predictive_quantile` histories for `Deep-RL-Replenish` and `Agentic-Inventory-Optimizer`.

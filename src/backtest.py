@@ -126,6 +126,7 @@ def run_backtest_on_panel(
     bootstrap_iters: int = 400,
     default_r: float = 3.0,
     seed: int = 7,
+    include_predictions: bool = False,
 ) -> dict[str, Any]:
     """Run strictly zero-leakage fit on first `fit_days`, then score Donor & Sellout masks on held-out days."""
     sales_fit = panel.sales_units[:, :fit_days, :]
@@ -202,32 +203,39 @@ def run_backtest_on_panel(
         "estimates": {m: float(preds_d[m][pick_pos]) for m in METHOD_ORDER},
     }
 
-    # Strip raw per-row arrays before serializing summary
+    # Strip raw per-row arrays before serializing summary unless test inspects them
     clean_scenarios = []
     for sc in scenarios_out:
-        clean_sc = {k: v for k, v in sc.items() if k != "predictions"}
+        clean_sc = dict(sc) if include_predictions else {k: v for k, v in sc.items() if k != "predictions"}
         clean_scenarios.append(clean_sc)
 
-    return {
+    out_dict: dict[str, Any] = {
         "n_series": int(panel.sales_units.shape[0]),
         "n_stores": int(len(np.unique(panel.store_ids))),
         "fit_days": int(fit_days),
         "eval_days": int(panel.sales_units.shape[1] - fit_days),
         "whole_unit_share": float(panel.whole_unit_share),
+        "whole_unit_nonzero_share": float(panel.whole_unit_nonzero_share),
         "counter_match_share": float(panel.counter_match_share),
         "unit_scale": float(panel.unit_scale),
         "scenarios": clean_scenarios,
         "worked_day": worked,
     }
+    if include_predictions:
+        out_dict["donor_day_idx"] = donor_scen.day_idx
+        out_dict["donor_series_idx"] = donor_scen.series_idx
+        out_dict["donor_expected_rate"] = donor_scen.expected_rate
+    return out_dict
 
 
 def format_benchmark_markdown(summary: dict[str, Any]) -> str:
     """Render clean Markdown tables for results/benchmark.md (leading with Donor)."""
+    nz_share = summary.get("whole_unit_nonzero_share", summary["whole_unit_share"])
     lines = [
         f"**Sample:** {summary['n_series']:,} store-product series across {summary['n_stores']} stores "
         f"({summary['fit_days']} fit days / {summary['eval_days']} eval days).  ",
-        f"**Whole-units check (`0.1 = 1 unit`):** **{summary['whole_unit_share']:.2%}** of 06:00–22:00 hourly entries "
-        f"(hourly stockout flags match `stock_hour6_22_cnt` on **{summary['counter_match_share']:.2%}** of days).",
+        f"**Whole-units check (`0.1 = 1 unit`):** **{nz_share:.2%}** of non-zero 06:00–22:00 hourly entries "
+        f"(**{summary['whole_unit_share']:.2%}** across all hours incl. zeros; hourly stockout flags match `stock_hour6_22_cnt` on **{summary['counter_match_share']:.2%}** of days).",
         "",
     ]
 

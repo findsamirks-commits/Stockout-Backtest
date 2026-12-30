@@ -21,7 +21,8 @@ class RetailPanel:
     product_ids: np.ndarray      # (S,) int64
     category_ids: np.ndarray     # (S,) int64
     dates: np.ndarray            # (T,) str
-    whole_unit_share: float      # Share of hourly observations that are whole integers
+    whole_unit_share: float      # Share of all hourly observations that are whole integers
+    whole_unit_nonzero_share: float  # Share of strictly positive (>0) hourly entries that are whole integers
     counter_match_share: float   # Share of days where sum(hourly flags[6:22]) == stock_hour6_22_cnt
     unit_scale: float = 10.0
 
@@ -79,6 +80,8 @@ def load_freshretail_panel(
     scaled = hs_full * float(unit_scale)
     whole_mask = np.isclose(scaled, np.round(scaled), atol=1e-4)
     whole_unit_share = float(np.mean(whole_mask))
+    nonzero_mask = hs_full > 0.0
+    whole_unit_nonzero_share = float(np.mean(whole_mask[nonzero_mask])) if np.any(nonzero_mask) else 1.0
 
     reported_cnt = df["stock_hour6_22_cnt"].to_numpy(dtype=np.int32)
     flag_cnt = st_full.sum(axis=1, dtype=np.int32)
@@ -105,6 +108,7 @@ def load_freshretail_panel(
         category_ids=category_ids,
         dates=dates,
         whole_unit_share=whole_unit_share,
+        whole_unit_nonzero_share=whole_unit_nonzero_share,
         counter_match_share=counter_match_share,
         unit_scale=float(unit_scale),
     )

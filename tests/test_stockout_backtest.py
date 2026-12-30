@@ -49,32 +49,68 @@ def _make_synthetic_panel(n_series: int = 40, n_days: int = 90, seed: int = 7) -
         category_ids=cats,
         dates=dates,
         whole_unit_share=1.0,
+        whole_unit_nonzero_share=1.0,
         counter_match_share=1.0,
     )
 
 
 def test_zero_leakage_from_scored_eval_days() -> None:
-    """Scrambling or zeroing evaluation days must not change fitted parameters or Donor predictions."""
+    """Changing held-out eval days inside run_backtest_on_panel must not change fitted rates or predictions on untouched eval day 62."""
     panel_a = _make_synthetic_panel(n_series=30, n_days=90, seed=7)
     sales_b = panel_a.sales_units.copy()
-    sales_b[:, 62:, :] = sales_b[:, 62:, :] * 3.0 + 10.0
+    # Perturb held-out days 63..89 heavily while keeping fit days 0..61 and eval day 62 identical
+    sales_b[:, 63:, :] = sales_b[:, 63:, :] * 4.0 + 15.0
+    panel_b = RetailPanel(
+        sales_units=sales_b,
+        stockout_flags=panel_a.stockout_flags,
+        discount=panel_a.discount,
+        holiday=panel_a.holiday,
+        store_ids=panel_a.store_ids,
+        product_ids=panel_a.product_ids,
+        category_ids=panel_a.category_ids,
+        dates=panel_a.dates,
+        whole_unit_share=panel_a.whole_unit_share,
+        whole_unit_nonzero_share=panel_a.whole_unit_nonzero_share,
+        counter_match_share=panel_a.counter_match_share,
+        unit_scale=panel_a.unit_scale,
+    )
 
-    model_a = fit_demand_model(
-        panel_a.sales_units[:, :62, :],
-        panel_a.stockout_flags[:, :62, :],
-        panel_a.discount[:, :62],
-        panel_a.holiday[:, :62],
-        panel_a.category_ids,
+    res_a = run_backtest_on_panel(panel_a, fit_days=62, bootstrap_iters=20, seed=7, include_predictions=True)
+    res_b = run_backtest_on_panel(panel_b, fit_days=62, bootstrap_iters=20, seed=7, include_predictions=True)
+
+    day0_a = res_a["donor_day_idx"] == 0
+    day0_b = res_b["donor_day_idx"] == 0
+    assert np.any(day0_a)
+    np.testing.assert_allclose(res_a["donor_expected_rate"][day0_a], res_b["donor_expected_rate"][day0_b])
+    for method, arr_a in res_a["scenarios"][0]["predictions"].items():
+        arr_b = res_b["scenarios"][0]["predictions"][method]
+        np.testing.assert_allclose(arr_a[day0_a], arr_b[day0_b])
+
+
+def test_zero_sale_instock_days_retained_without_selection_bias() -> None:
+    """In-stock evaluation days with 0 sales must remain eligible in masks (never filtered on outcome)."""
+    panel = _make_synthetic_panel(n_series=8, n_days=90, seed=19)
+    sales = panel.sales_units.copy()
+    flags = panel.stockout_flags.copy()
+    flags[0, 62, :] = False
+    sales[0, 62, :] = 0.0  # fully in-stock zero-sale day
+
+    model = fit_demand_model(sales[:, :62, :], flags[:, :62, :], panel.discount[:, :62], panel.holiday[:, :62], panel.category_ids)
+    fit_so = flags[:, :62, :]
+    donors = fit_so[np.any(fit_so, axis=2)]
+    profiles = np.stack([model.hour_profiles[int(c)] for c in panel.category_ids])
+    sc = apply_donor_mask(
+        sales[:, 62:, :],
+        flags[:, 62:, :],
+        donors,
+        np.broadcast_to(model.series_rate[:, None], (8, 28)),
+        model.instock_day_mean,
+        model.dispersion,
+        profiles,
+        panel.store_ids,
     )
-    model_b = fit_demand_model(
-        sales_b[:, :62, :],
-        panel_a.stockout_flags[:, :62, :],
-        panel_a.discount[:, :62],
-        panel_a.holiday[:, :62],
-        panel_a.category_ids,
-    )
-    np.testing.assert_allclose(model_a.series_rate, model_b.series_rate)
-    np.testing.assert_allclose(model_a.dispersion, model_b.dispersion)
+    zero_day_included = np.any((sc.series_idx == 0) & (sc.day_idx == 0))
+    assert bool(zero_day_included)
 
 
 def test_donor_mask_preserves_total_day_sales() -> None:
@@ -196,7 +232,9 @@ def test_demand_history_bridge_outputs_positive_recovered_units() -> None:
         panel.holiday[:, :62],
         panel.category_ids,
     )
-    df = DemandHistoryBridge(service=0.95).uncensor_panel(panel, model, max_series=5)
-    assert len(df) == 5 * 90
-    assert bool((df["recovered_units"] >= df["observed_units"]).all())
-    assert bool((df["predictive_quantile"] >= df["observed_units"]).all())
+    df_fit = DemandHistoryBridge(service=0.95, method="fitted_rate").uncensor_panel(panel, model, max_series=5)
+    df_gp = DemandHistoryBridge(service=0.95, method="gamma_poisson").uncensor_panel(panel, model, max_series=5)
+    assert len(df_fit) == 5 * 90
+    assert bool((df_fit["recovered_units"] >= df_fit["observed_units"]).all())
+    assert bool((df_fit["predictive_quantile"] >= df_fit["observed_units"]).all())
+    assert bool((df_gp["recovered_units"] >= df_gp["observed_units"]).all())

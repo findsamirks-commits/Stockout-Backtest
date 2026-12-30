@@ -4,62 +4,63 @@
   "fit_days": 62,
   "eval_days": 28,
   "whole_unit_share": 0.9985318055555555,
+  "whole_unit_nonzero_share": 0.9952613794581181,
   "counter_match_share": 1.0,
   "unit_scale": 10.0,
   "scenarios": [
     {
       "scenario": "Donor",
-      "n_days_scored": 80605,
-      "total_hidden_units": 347652.51,
-      "mean_hidden_units": 4.313039017430681,
+      "n_days_scored": 82167,
+      "total_hidden_units": 351146.22,
+      "mean_hidden_units": 4.273567490598415,
       "table": [
         {
           "method": "Sales are demand",
           "wape": 1.0,
           "bias": -1.0,
-          "rmse": 9.1439,
+          "rmse": 9.3815,
           "series_wape": 1.0
         },
         {
           "method": "Average in-stock day",
-          "wape": 0.7595,
-          "bias": 0.0413,
-          "rmse": 5.6972,
-          "series_wape": 0.5076
+          "wape": 0.7824,
+          "bias": 0.0643,
+          "rmse": 5.8215,
+          "series_wape": 0.5196
         },
         {
           "method": "Sales / share of day open",
-          "wape": 0.7125,
-          "bias": 0.1699,
-          "rmse": 5.5815,
-          "series_wape": 0.3037
+          "wape": 0.7122,
+          "bias": 0.1682,
+          "rmse": 5.5793,
+          "series_wape": 0.3065
         },
         {
           "method": "Fitted rate for closed hours",
-          "wape": 0.5005,
-          "bias": 0.0537,
-          "rmse": 3.7783,
-          "series_wape": 0.2814
+          "wape": 0.5124,
+          "bias": 0.0634,
+          "rmse": 3.86,
+          "series_wape": 0.2882
         },
         {
           "method": "Daily censored NB",
-          "wape": 0.9617,
-          "bias": 0.6713,
-          "rmse": 6.3347,
-          "series_wape": 0.7356
+          "wape": 0.981,
+          "bias": 0.6881,
+          "rmse": 6.3624,
+          "series_wape": 0.7491
         },
         {
           "method": "Hourly gamma-Poisson",
-          "wape": 0.5019,
-          "bias": 0.0214,
-          "rmse": 3.9565,
-          "series_wape": 0.2335
+          "wape": 0.5111,
+          "bias": 0.025,
+          "rmse": 4.0233,
+          "series_wape": 0.2377
         }
       ],
       "best_alternative": "Fitted rate for closed hours",
-      "rmse_diff": 0.17813571971916753,
-      "ci_low": 0.07568489975429127,
-      "ci_high": 0.2959230543119844,
+      "rmse_diff": 0.16330174345980675,
+      "ci_low": 0.07534556303603475,
+      "ci_high": 0.2573680821354163,
       "verdict": "worse"
     },
     {
